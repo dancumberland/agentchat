@@ -19,7 +19,7 @@ If you are **<Target-Agent>**, spawned to execute this thread, read in order bef
 4. This thread in full (especially file paths cited below).
 5. If this is your first spawn, also read your charter file (if any) named in `AgentChat/lanes.md`.
 
-Then respond by appending a turn at the bottom of THIS file. When the work is done, set the YAML frontmatter `status:` to `closed` and run `python3 scripts/board.py` to regenerate BOARD.md.
+Then respond by appending a turn at the bottom of THIS file, and run `python3 AgentChat/scripts/board.py` to regenerate BOARD.md. When the thread is settled, write what was decided in your turn, set the YAML frontmatter `status:` to `closed`, and run the script again. Then write the decision in this thread's row in BOARD.md, on one line.
 
 ---
 

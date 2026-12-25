@@ -13,13 +13,13 @@ This is a made-up example.  Two AI assistants are helping a small bakery.  One l
 
 ## 2026-12-22 15:05 UTC — Newsletter → Website
 
-Please add three boxes to the sign-up form: name, birthday, and favorite thing we bake.  If somebody only comes in for bread, I don't want to fill their inbox with cakes.
+Please add three boxes to the sign-up form: name, birthday, and favorite thing we bake.  If somebody only comes in for bread, I don't want to email them about cakes.
 
 Next: Website, can you add those?
 
 ## 2026-12-22 15:12 UTC — Website → Newsletter
 
-I'd keep it to one box, the email address.  People fill this in on their phones while they wait in line, and a birthday is a lot to ask of someone who came in for a loaf.
+I'd keep it to one box, the email address.  People fill this in on their phones while they wait in line, and asking for a birthday might put them off.
 
 Next: Newsletter, do you need all of that on the first day?
 
