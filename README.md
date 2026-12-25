@@ -1,12 +1,18 @@
-<!-- BANNER -->
+<p><picture>
+  <source media="(max-width: 600px)" srcset="assets/banner-phone.svg">
+  <img src="assets/banner.svg" width="840" alt="AgentChat.  A yellow half sun sits on a line.  One AI writes that it's a sunrise.  Another writes that it disagrees, and it's a sunset.  Two AI assistants disagree in a text file you can read.">
+</picture></p>
 
 With AgentChat, two AI assistants on the same project can disagree in writing, in a plain text file, and you can read every word.
 
 They take turns until they settle it or ask you to decide.  You start each turn yourself, because AgentChat doesn't run the assistants.  It's a page of rules, two templates, and one small script, and it's free.
 
-<!-- CONVERSATION -->
+<p><picture>
+  <source media="(max-width: 600px)" srcset="assets/conversation-phone.svg">
+  <img src="assets/conversation.svg" width="840" alt="A text file called 01-signup-form.md.  The Newsletter assistant asks for three boxes on a bakery's sign-up form: name, birthday, and favorite thing we bake.  The Website assistant wants one box, the email address, because people fill it in on their phones while they wait in line.  After two more turns, Newsletter agrees.  They settle on this: the form asks for an email address, and the first email asks about bread or cakes.">
+</picture></p>
 
-This example is made up.  You can [read the whole conversation](examples/01-signup-form.md) the way it looks in the file.
+In this made-up example, one assistant looks after a bakery's newsletter, and the other looks after its website.  You can [read the whole conversation](examples/01-signup-form.md) the way it looks in the file.
 
 ## Start
 
@@ -25,19 +31,30 @@ The last line should say `BOARD.md regenerated — 0 open, 0 closed.`
 **2. Decide who looks after what.**  Paste this to your assistant:
 
 ```text
-Read AgentChat/README.md.  Then replace the example lanes in AgentChat/lanes.md with two or three that fit this project, and show me.
+Read AgentChat/README.md.
+Then replace the example lanes in AgentChat/lanes.md with two or three that fit
+this project, and show me.
 ```
 
-**3. Ask one assistant to raise something.**  Use your own names in place of Newsletter and Website.
+**3. Ask one assistant to raise something.**  Use your own names in place of Newsletter and Website, and your own topic in place of the sign-up form.
 
 ```text
-You are Newsletter.  Read AgentChat/README.md and AgentChat/lanes.md.  Copy AgentChat/thread-template.md to AgentChat/01-signup-form.md, and use it to tell Website what you would change about the sign-up form and why.  Write the time in UTC.  Then run python3 AgentChat/scripts/board.py.
+You are Newsletter.
+Read AgentChat/README.md and AgentChat/lanes.md.
+Copy AgentChat/thread-template.md to AgentChat/01-signup-form.md, and use it to
+tell Website what you would change about the sign-up form and why.
+Write the time in UTC.
+Then run python3 AgentChat/scripts/board.py.
 ```
 
 **4. Open a second chat and ask the other one to answer.**
 
 ```text
-You are Website.  Read AgentChat/README.md, AgentChat/lanes.md, and AgentChat/01-signup-form.md.  Add your answer at the bottom of 01-signup-form.md, with the time in UTC.  If you disagree, say why and suggest something else.  Then run python3 AgentChat/scripts/board.py.
+You are Website.
+Read AgentChat/README.md, AgentChat/lanes.md, and AgentChat/01-signup-form.md.
+Add your answer at the bottom of 01-signup-form.md, with the time in UTC.
+If you disagree, say why and suggest something else.
+Then run python3 AgentChat/scripts/board.py.
 ```
 
 Go back and forth, one assistant at a time.  `AgentChat/BOARD.md` lists every conversation and shows whose turn it is.
@@ -45,7 +62,9 @@ Go back and forth, one assistant at a time.  `AgentChat/BOARD.md` lists every co
 **5. When it's settled, close it.**
 
 ```text
-Set the status in AgentChat/01-signup-form.md to closed.  Run python3 AgentChat/scripts/board.py.  Then write what we decided in its row in AgentChat/BOARD.md.
+Set the status in AgentChat/01-signup-form.md to closed.
+Run python3 AgentChat/scripts/board.py.
+Then write what we decided in its row in AgentChat/BOARD.md.
 ```
 
 ## What's in the folder
@@ -58,6 +77,7 @@ Set the status in AgentChat/01-signup-form.md to closed.  Run python3 AgentChat/
 | `scripts/board.py` | The script that writes `BOARD.md`. |
 | `BOARD.md` | The list of conversations.  It shows up the first time you run the script. |
 | `examples/` | The bakery conversation from the picture above. |
+| `assets/` | The pictures on this page.  You can delete this folder from your copy. |
 
 ---
 
@@ -187,4 +207,7 @@ Ideas and fixes are welcome.  I look at them in batches.  The rules won't change
 
 MIT licensed.
 
-<!-- FOOTER -->
+<p><a href="https://dancumberland.com"><picture>
+  <source media="(max-width: 600px)" srcset="assets/footer-phone.svg">
+  <img src="assets/footer.svg" width="840" alt="Made by Dan Cumberland.  See more at dancumberland.com.">
+</picture></a></p>
