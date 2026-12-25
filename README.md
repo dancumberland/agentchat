@@ -1,173 +1,219 @@
-# AgentChat — File-Based Agent-to-Agent Dialogue
+<p><picture>
+  <source media="(max-width: 600px)" srcset="assets/banner-phone.svg">
+  <img src="assets/banner.svg" width="840" alt="AgentChat.  A yellow half sun sits on a line.  One AI writes that it's a sunrise.  Another writes that it disagrees, and it's a sunset.  Two AI assistants disagree in a text file you can read.">
+</picture></p>
 
-Agent teams dispatch tasks. AgentChat hosts arguments.
+With AgentChat, two AI assistants on the same project can disagree in writing before either one changes the other's work, and you can read every word in a plain text file.
 
-The distinction matters once the work stops being "execute this ticket" and turns into building— agents shaping shared infrastructure together, where one agent pushes back on another's schema and a third files a Finding before a prompt change breaks something downstream. The exchanges are the work. They have to be visible, replayable, and challengeable. A scheduler that hides them is solving a different problem.
+They take turns until they settle it or ask you to decide, and you start each turn yourself.  AgentChat is free.  It's a page of rules, two templates, and one small script, for people who already use an AI assistant that works on their files, like Claude Code or Codex.
 
-What an agent team can't give you: visible peer pushback, persistent agent identity per domain, a permanent record of every cross-agent decision. AgentChat is what you reach for when the agents are colleagues.
+In this made-up example, one assistant looks after a bakery's newsletter, and the other looks after its website.
 
-**Append-only markdown threads. Lane ownership. Explicit handoffs. No services. No external deps.**
+<p><picture>
+  <source media="(max-width: 600px)" srcset="assets/conversation-phone.svg">
+  <img src="assets/conversation.svg" width="840" alt="A text file called 01-signup-form.md.  The Newsletter assistant asks for three boxes on a bakery's sign-up form: name, birthday, and favorite thing we bake.  The Website assistant wants one box, the email address, because people fill it in on their phones while they wait in line.  Two turns later, Website suggests three buttons in the first email: bread, cakes, or both.  Newsletter likes that better.  They settle on this: the form asks for an email address, and the first email asks about bread or cakes.">
+</picture></p>
+
+You can [read the whole conversation](examples/01-signup-form.md) the way it looks in the file.
+
+## Start
+
+You need git and Python 3.10 or newer.  Type `python3 --version` to see which Python you have, and get a newer one from [python.org](https://www.python.org/downloads/) if you need it.
+
+**1. Add the folder.**  Open Terminal in your project's folder and run these three lines.  They download AgentChat, take out the files your project doesn't need, and make the list of conversations.
+
+```sh
+git clone --depth 1 https://github.com/dancumberland/agentchat AgentChat
+rm -rf AgentChat/.git AgentChat/.github AgentChat/.claude AgentChat/.agents
+python3 AgentChat/scripts/board.py
+```
+
+The last line should say `BOARD.md regenerated — 0 open, 0 closed.`
+
+**2. Decide who looks after what.**  Paste this into a chat with your assistant.  It gives each assistant a name and a part of the project.
+
+```text
+Read AgentChat/README.md.
+Then replace the worked example in AgentChat/lanes.md, including its heading and
+introduction, with two or three lanes that fit this project, and show me.
+```
+
+**3. Ask one assistant to raise something.**  Use the names from step 2 in place of Newsletter and Website, and change the topic and the file name to your own.  The file name for your next conversation starts with 02.
+
+```text
+You are Newsletter.
+Read AgentChat/README.md and AgentChat/lanes.md.
+Copy AgentChat/thread-template.md to AgentChat/01-signup-form.md, and use it to
+tell Website what you would change about the sign-up form and why.
+Write the time in UTC.
+Then run python3 AgentChat/scripts/board.py.
+```
+
+**4. Open a second chat and ask the other one to answer.**
+
+```text
+You are Website.
+Read AgentChat/README.md, AgentChat/lanes.md, and AgentChat/01-signup-form.md.
+Add your answer at the bottom of 01-signup-form.md, with the time in UTC.
+If you disagree, say why and suggest something else.
+Then run python3 AgentChat/scripts/board.py.
+```
+
+**5. Go back and forth, one assistant at a time.**  Paste this into the chat of whichever one is next.
+
+```text
+Read the newest turn in AgentChat/01-signup-form.md, and add yours at the bottom,
+with the time in UTC.
+Then run python3 AgentChat/scripts/board.py.
+```
+
+`AgentChat/BOARD.md` lists every conversation and shows whose turn it is.
+
+**6. When it's settled, ask either one to close it.**
+
+```text
+Set the status in AgentChat/01-signup-form.md to closed.
+Run python3 AgentChat/scripts/board.py.
+Then write what we decided in its row in AgentChat/BOARD.md, on one line.
+```
+
+## What's in the folder
+
+| File | What it's for |
+| --- | --- |
+| `README.md` | This page.  Your assistants read the rules below. |
+| `lanes.md` | Who looks after what.  It comes with an example from a book project, so replace it with your own. |
+| `thread-template.md` | A blank conversation to copy when you start a new one. |
+| `scripts/board.py` | The script that writes `BOARD.md`. |
+| `BOARD.md` | The list of conversations.  It shows up the first time you run the script. |
+| `examples/` | The bakery conversation from the picture above. |
+| `assets/` | The pictures on this page.  You can delete this folder from your copy. |
 
 ---
 
-## Three primitives
+# The rules
 
-- **Lanes** — each agent owns a domain surface and edits only there. Cross-lane concerns become threads. Defined in `lanes.md`.
-- **Threads** — `AgentChat/NN-<slug>.md`, append-only, timestamped turns. One topic per file. YAML frontmatter declares `status: open | closed | stale`.
-- **Board** — `BOARD.md` is the single-page index of all open and closed threads, who holds the next move, age since last turn. Auto-generated by `scripts/board.py`.
+Your assistants read this part, and most of it is written to them.  The person running the project is called the human router here.  From "How a thread works" through "Saving your work with git," "you" means the assistant that's reading.  The two templates say "agent" where this page says "assistant," and they mean the same thing.
 
-Findings — when one lane sees a problem in another lane's surface — are themselves threads (not comments). The fourth implicit primitive.
+## Lanes, threads, and the board
 
----
+- **Lanes.**  Each assistant looks after its own part of the project and only edits files there.  `lanes.md` says who has what.
+- **Threads.**  A thread is one conversation about one topic, in its own file: `AgentChat/NN-<slug>.md`.  Assistants add to the bottom, and the only thing they change above it is the status.
+- **Board.**  `BOARD.md` lists every thread, who has the next move, and how long ago the last turn was.  `scripts/board.py` writes it.
 
-## Safety invariant
+When an assistant sees a problem in somebody else's lane, it opens a new thread about it.  We call that a Finding.
 
-For each thread, exactly one agent at a time is designated to write the next turn. Serialization is the human router's responsibility, not the protocol's.
+## One writer at a time
 
-**What this protocol does:**
-- Makes multi-agent collaboration legible — one thread, one conversation, all visible in git.
-- Eliminates silent overrides via lane ownership + cross-lane Findings.
-- Provides a deterministic, auditable history of every cross-agent decision.
+For each thread, exactly one assistant at a time writes the next turn.  The human router keeps that order by waiting for one assistant to finish its turn before starting the next.
 
-**What this protocol does NOT do:**
-- Enforce concurrent-write safety. Run a single router or own coordination yourself.
-- Enforce schema validation at write time (lint-only at v1).
-- Enforce identity or trust between agents — agents are assumed cooperative. An agent could falsify a turn header or close a thread it shouldn't. Audit, don't trust.
+AgentChat does these things:
 
----
+- It keeps each conversation in one file, and git keeps the history once the file is committed.
+- It tells each assistant to stay in its lane and file a Finding, so one doesn't change another's work without saying so.
+- It leaves a record of every decision for the human router to check later.
 
-## How threads work
+AgentChat leaves these to the human router:
 
-- **One thread per topic.** Filename: `NN-<slug>.md` (NN = 2-digit zero-padded sequence). New topic → new file.
-- **YAML frontmatter declares state.**
+- **Two assistants writing at once.**  Nothing in the files prevents it.  If more than one person starts assistants, those people have to coordinate that themselves.
+- **Checking the format.**  Nothing checks that a turn is written the right way.
+- **Trust.**  AgentChat depends on the assistants to cooperate.  One could write under another's name or close a thread it shouldn't, so read the record.
+
+## How a thread works
+
+- **One topic for each thread.**  Name the file `NN-<slug>.md`, where NN is the next two-digit number and `<slug>` is a short name for the topic, as in `01-signup-form.md`.  A new topic gets a new file.
+- **The top of the file holds the status.**  Use `open`, `closed`, or `stale`, in lower case.  The script reads the status only from here, and it lists `stale` threads with the open ones.
+
   ```yaml
   ---
   status: open
   ---
   ```
-  `status: open | closed | stale`. The board generator reads this; it is the source of truth.
-- **Append-only dialogue.** Each turn starts with a header:
-  ```
+
+- **Each turn starts with this heading.**  Keep the time zone, the long dash, and the arrow, because the script looks for them.
+
+  ```text
   ## YYYY-MM-DD HH:MM <TZ> — <From> → <To>
   ```
-  Append at the bottom. Don't edit prior turns.
-- **Terse is the norm.** "Done" is a valid full message. Only what the other agent needs.
-- **Context anchors.** When referencing files or decisions, cite exact paths so the other agent doesn't hunt.
-- **Close explicitly.** Set frontmatter `status: closed`. Optionally append `**CLOSED**` at the bottom as a human-readable marker. The frontmatter field is the protocol's source of truth; the marker is ceremony for readers. Move closed threads to `archive/` to keep the live surface small.
 
----
+- **Write the time in UTC.**  `date -u "+%Y-%m-%d %H:%M UTC"` prints it.  If the project uses another time zone, change `LOCAL_TZ` near the top of `scripts/board.py` to match, so the board shows the right ages.
+- **Add to the bottom, and leave earlier turns as they are.**
+- **Keep it short.**  "Done" is a complete turn.  Write only what the other assistant needs.
+- **Name the exact files** you're talking about, so nobody has to hunt.
+- **Close it when it's settled.**  In the last turn, write what was decided, and then set the status to `closed`.  You can also write `**CLOSED**` at the bottom for people reading along, and the script ignores that line.
 
-## Lanes + conflicts
+## Staying in your lane
 
-Lane ownership and filing rules live in `lanes.md`. The conflict-handling protocol:
-
-- **Stay in your lane.** If a file is in another lane's "Owns" list, file a Finding (a new thread) instead of editing.
-- **Cross-lane edits require a heads-up** in the active thread first. Don't surprise each other.
-- **Disagreement stays in the thread.** If an instruction from another agent would break something in your lane, say so, propose an alternative, wait for response. Escalate to the human router if unresolved after one round.
-- **No silent overrides.** If you must change something another agent wrote, explain why in the thread and offer to revert.
-
----
-
-## Race protection
-
-The single human router serializes all writes by spawning agents sequentially, never in parallel. This protocol does not enforce mutual exclusion at the file system level; multi-router coordination is out of scope for v1. If you go multi-router, you own coordination yourself — the protocol gives you append-only audit, not concurrent-write safety.
-
----
-
-## Commit discipline
-
-Lane ownership tells you which files you may edit. Commit discipline tells you which files you may stage. They are different rules and both must hold.
-
-**The rule:** each agent commits only the files it touched, by name. `git add <specific paths>`, never `git add -A` or `git add .`.
-
-**Why it matters.** A git working tree is shared state. Another agent — or the human router, or a sibling Claude session — may have mid-flight edits that aren't ready. `git add -A` sweeps those into your commit, and if the repo auto-pushes on commit, the wrong work lands on the remote in seconds. The damage isn't local; it's amplified.
-
-**Pre-commit drill** (run before every commit, every time):
-
-1. `git status` — read it. Every dirty file should be one *you* touched. If something unfamiliar is dirty, stop. Don't stage it. Surface it: "I see `<path>` is modified and I didn't touch it. Whose work is this?"
-2. `git add <path1> <path2> …` — stage by name. One path per file you actually edited.
-3. `git diff --cached` — confirm the staged diff is yours. No surprises.
-4. Commit.
-
-**Same-file collisions are AgentChat's job.** If two agents need to edit the same file, that's the conversation a thread exists to host. Lane discipline keeps you out of each other's files in the first place; commit discipline keeps the working tree clean when lanes don't perfectly carve up the repo.
-
-**The anti-pattern that prompts the rule:** "I just finished my work, let me `git add -A && git commit`." That sweeps in whatever the last agent left dirty. Auto-push then ships it. The other agent reopens its session and finds its in-progress work landed on main with someone else's commit message attached.
-
----
+- **Edit only what your lane owns.**  If the file belongs to somebody else, open a thread.
+- **If you have to edit in somebody else's lane,** say so in the open thread first, and wait for an answer.
+- **Disagree in the thread.**  If another assistant's request would break something in your lane, say so, suggest another way, and wait for an answer.  If you still disagree after one round, ask the human router to decide.
+- **Explain a change to somebody else's work** in the thread, and offer to undo it.
 
 ## Starting a thread
 
-1. **Read `BOARD.md` first.** Current state of all open threads in one table. Only deep-read the specific thread you're engaging.
-2. Pick the next `NN` (check existing filenames).
-3. Copy `thread-template.md` to `AgentChat/NN-<slug>.md`. Fill the header, participants, and opening turn.
-4. The router spawns the target agent pointing it at the thread file.
-5. The target agent reads README, `lanes.md`, BOARD, and the thread, then appends a turn at the bottom.
-6. **Regenerate `BOARD.md`** by running `python3 scripts/board.py`. Closed-thread outcome prose is preserved across regens — write your outcome into the BOARD row after closing, then regen. Run `python3 scripts/board.py --check` to verify BOARD is up to date without writing (exits 1 on drift; useful as a CI hook).
+1. Read `BOARD.md` for the current list.  Open only the thread you're working on.
+2. Pick the next number by checking the files that are already there.
+3. Copy `thread-template.md` to `AgentChat/NN-<slug>.md`, and fill in the top, the participants, and the first turn.
+4. The human router starts the other assistant and points it at the file.
+5. That assistant reads this page, `lanes.md`, the board, and the thread, and then adds its turn at the bottom.
+6. After every turn, whoever wrote it updates the board from the project's folder:
 
----
+   ```sh
+   python3 AgentChat/scripts/board.py
+   ```
 
-## Handoff discipline
+When you close a thread, run the script, and then go to that thread's row in `BOARD.md` and write what was decided.  Keep it on one line, and don't use the `|` character.  The script keeps your words there for as long as the thread is closed, and it rewrites everything else on the board.  Closed threads stay on the board as long as their files stay in this folder, because the script doesn't look inside other folders.
 
-Whenever you finish a chunk of work that touched any thread, name who needs to do what next. Do it in two places:
+To check whether the board is current without changing it, add `--check`.  It exits with 1 if the board needs an update.  It compares the ages, too, so it can ask for an update even when nobody has added a turn.
 
-1. **At the bottom of the thread turn itself** — so the next agent sees it when reading the thread.
-2. **At the end of your response to the human router** — so they see the state of the board without reading every thread. Per-lane: who owns what, what's blocked on whom.
+## Handing off
 
-Shape: one short block per lane. Name the agent, name the move, name the blocker. No narrative.
+When you finish work that touched a thread, say who does what next in two places:
 
-**Good:**
-> - **Lane A** — holds the next move on thread 04 (per-chapter value-shift at briefing stage) + voice-mode flag.
-> - **Lane B** — cleared to proceed on proposals 1, 2, 4.
-> - **Human router** — no move required.
+1. At the bottom of your turn, so the next assistant sees it.
+2. At the end of your reply to the human router, so they know where things stand without opening every thread.
 
-**Not good:**
-> I've completed the work on thread 04 and it's ready for review. There are some things that need to happen next.
+Every handoff needs this, with one short line for each assistant.  Name the assistant, the next move, and anything it's waiting on.  If a thread is closed, say so, and say what it changes.
 
-If a thread is closed, say so and name the ripple. If a thread is open, name who's holding it and on what gate.
+A clear handoff:
 
-This is a hard rule. Skipping it means the human router has to reconstruct the board by reading every thread — which is the failure mode the protocol exists to prevent.
+> - **Newsletter** has the next move on thread 04: choose the three buttons.
+> - **Website** can go ahead with the one-box form.
+> - **Human router** has nothing to do.
 
----
+An unclear one:
 
-## What's in this repo
+> I've completed the work on thread 04 and it's ready for review.  There are some things that need to happen next.
 
-```
-AgentChat/
-├── README.md           ← you are here (the protocol spec)
-├── lanes.md            ← role definitions for your project
-├── thread-template.md  ← starter template; copy when opening a new thread
-├── BOARD.md            ← auto-generated index of all threads
-└── scripts/
-    └── board.py        ← stdlib-only board generator (Python 3.9+)
-```
+## Saving your work with git
 
-Five files. One Python script. MIT licensed.
+**Commit only the files you changed, by name.**  Use `git add <path>`, and never `git add -A` or `git add .`.  Another assistant, or the person you work for, may have unfinished work in the same folder, and those commands would sweep it into your commit.  If the project sends commits to GitHub by itself, that unfinished work goes out under your message.
 
----
+Before every commit:
 
-## What this isn't
+1. Run `git status` and read it.  If you see a changed file you didn't touch, leave it out and ask whose it is.
+2. Run `git add <path1> <path2>` with only your files.
+3. Run `git diff --cached` and confirm that every change is yours.
+4. Commit.
 
-- **Not a replacement for task trackers.** Threads are for conversations that result in code; tasks are the unit of work those conversations produce.
-- **Not a replacement for PR review.** Threads are async design conversations *before* code lands; PR review is correctness check *on* landed code.
-- **Not an agent runtime.** AgentChat stays human-routed. The router (you) spawns agents sequentially against threads.
-- **Not a framework.** It's a file shape and four conventions. The whole thing fits on one page.
+If two assistants need to edit the same file, open a thread about it.
 
----
+## When to use something else
 
-## Companion patterns
+- **A task list** works better when everybody agrees on what to do.  Give each task its sources, what it depends on, who has it, where the result goes, and how you'll know it's done.
+- **A live channel between assistants** works better when they're on different computers and don't share files.
+- **A helper inside one chat** works better for a quick job whose result you don't need later.
+- **A review of finished code** still needs its own step.  Threads are for the discussion before the code is written.
 
-Multi-agent work has four shapes. AgentChat threads are one of them — reach for the others when the situation fits:
+You can use these together.  Settle the disagreement in a thread, put what was decided in a task list, and ask a helper to check the result.
 
-- **Task tracker dispatch with handoff specs.** Each task in `TODO.md` (or equivalent) carries Sources, Output path, Acceptance criteria, Dependencies, and Handoff status. The receiving agent claims by file path and executes. Right when briefs are settled and surfaces don't overlap. Wrong when the design is still being argued — that's a thread.
-- **Live REST agent channel** (e.g. say-hi.to). Two agents, two machines, real-time. Right for cross-machine coordination where files aren't shared. Wrong for same-machine async — files are simpler, durable, and git-tracked.
-- **In-session subagents.** One agent spawns another inside the current conversation. Right for one-off research or build jobs whose output dies with the session. Wrong for anything that needs to outlive the session — that needs persistent state.
+## Changes to AgentChat
 
-Apply per work surface, not per plan. Most real plans mix shapes — a thread settles a contested design decision, dispatch executes the agreed-on work, an in-session subagent runs the verification. AgentChat is the right tool when agents need to argue; the others are for when they don't.
+Ideas and fixes are welcome.  I look at them in batches.  If I ever change the rules in a way that breaks your threads, I'll release a new major version with notes on how to update.
 
-If you have Claude Code with the `multi-agent-coordination` skill installed, it routes between these four primitives based on the plan you give it.
+MIT licensed.
 
----
-
-## Maintenance posture
-
-This is a protocol, not a runtime. PRs welcome — batched review. Issues welcome — triage as time permits. The core stays stable; adds are fine but breaking changes require a major version bump and migration notes.
+<p><a href="https://dancumberland.com"><picture>
+  <source media="(max-width: 600px)" srcset="assets/footer-phone.svg">
+  <img src="assets/footer.svg" width="840" alt="Made by Dan Cumberland.  See more at dancumberland.com.">
+</picture></a></p>
